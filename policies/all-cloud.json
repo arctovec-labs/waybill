@@ -1,0 +1,17 @@
+{
+  "$schema": "../docs/policy.schema.json",
+  "name": "all-cloud-v1",
+  "description": "Arm A: orchestration and every worker on Claude. The control arm.",
+  "orchestrator": {
+    "model": "anthropic/claude-sonnet-5",
+    "escalation": "anthropic/claude-opus-4-8"
+  },
+  "routes": {
+    "classify": { "model": "anthropic/claude-haiku-4-5", "accept": "schema-valid" },
+    "summarize": { "model": "anthropic/claude-haiku-4-5", "accept": "spot-check" },
+    "draft": { "model": "anthropic/claude-haiku-4-5", "accept": "spot-check" },
+    "code": { "model": "anthropic/claude-sonnet-5", "accept": "tests-pass", "escalate_to": "anthropic/claude-opus-4-8" },
+    "review": { "model": "anthropic/claude-sonnet-5", "accept": "always" },
+    "orchestrate": { "model": "anthropic/claude-sonnet-5", "accept": "always" }
+  }
+}

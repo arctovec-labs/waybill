@@ -1,0 +1,44 @@
+{
+  "$schema": "../docs/policy.schema.json",
+  "name": "hybrid-v3",
+  "description": "PRE-REGISTERED 2026-07-12 (before Seed B results were known; after the Seed A matched pair). Same routing as hybrid-v2, plus delegation-shape constraints derived from Layer-2/Seed-A evidence: (1) local silent no-ops are output-size-correlated (clean at ~355 lines, failed at ~480; stochastic) -> cap every delegated chunk; (2) Seed A hybrid lost on dollars (+24%) and wall (4.4x) partly because the orchestrator kept the core file for itself and spent 43.5k frontier output tokens coordinating the periphery -> core files must be delegated too, split into capped chunks; (3) the review seam stays cloud. The 'delegation' block is advisory to the orchestrator prompt/AGENTS.md until RoutingPolicySchema gains the optional field (queued Task E); zod object parsing ignores unknown keys, so this file validates against the v2-era schema unchanged. hybrid-v2 is frozen (ledgers reference it); this file must not be edited once a ledger references it. Orchestrator-tier reduction (e.g. Haiku orchestration) is deliberately NOT in v3 - one change axis per version; queued as a v4 candidate.",
+  "orchestrator": {
+    "model": "anthropic/claude-sonnet-5",
+    "decompose_assist": "lmstudio/qwen3.6-35b-a3b",
+    "escalation": "anthropic/claude-opus-4-8"
+  },
+  "routes": {
+    "classify": {
+      "model": "lmstudio/nvidia/nemotron-3-nano-4b",
+      "accept": "schema-valid",
+      "escalate_to": "anthropic/claude-haiku-4-5"
+    },
+    "summarize": {
+      "model": "lmstudio/openai/gpt-oss-20b",
+      "accept": "spot-check",
+      "escalate_to": "anthropic/claude-haiku-4-5"
+    },
+    "draft": {
+      "model": "lmstudio/qwen/qwen3.5-9b",
+      "accept": "spot-check",
+      "escalate_to": "anthropic/claude-haiku-4-5"
+    },
+    "code": {
+      "model": "lmstudio/qwen3.6-35b-a3b",
+      "accept": "tests-pass",
+      "escalate_to": "anthropic/claude-sonnet-5"
+    },
+    "review": {
+      "model": "anthropic/claude-sonnet-5",
+      "accept": "always"
+    },
+    "orchestrate": {
+      "model": "anthropic/claude-sonnet-5",
+      "accept": "always"
+    }
+  },
+  "delegation": {
+    "max_chunk_output_lines": 300,
+    "delegate_core_files": true
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "run_id": {
+      "type": "string"
+    },
+    "arm": {
+      "type": "string"
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "task_class": {
+      "type": "string",
+      "enum": [
+        "classify",
+        "summarize",
+        "draft",
+        "code",
+        "review",
+        "orchestrate",
+        "verify",
+        "research"
+      ]
+    },
+    "task_ref": {
+      "type": "string"
+    },
+    "provider": {
+      "type": "string"
+    },
+    "model": {
+      "type": "string",
+      "pattern": "^[^/]+\\/.+$"
+    },
+    "tokens": {
+      "type": "object",
+      "properties": {
+        "input_fresh": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "cache_read": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "output": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "input_fresh",
+        "cache_read",
+        "output"
+      ],
+      "additionalProperties": false
+    },
+    "cost_usd": {
+      "type": "number",
+      "minimum": 0
+    },
+    "cost_basis": {
+      "type": "string",
+      "enum": [
+        "api",
+        "local"
+      ]
+    },
+    "wall_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "accepted": {
+      "type": "boolean"
+    },
+    "escalated_to": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "notes": {
+      "default": "",
+      "type": "string"
+    }
+  },
+  "required": [
+    "run_id",
+    "arm",
+    "seq",
+    "task_class",
+    "task_ref",
+    "provider",
+    "model",
+    "tokens",
+    "cost_usd",
+    "cost_basis",
+    "wall_ms",
+    "accepted",
+    "escalated_to",
+    "notes"
+  ],
+  "additionalProperties": false
+}

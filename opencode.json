@@ -1,0 +1,90 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "openrouter/anthropic/claude-sonnet-5",
+  "permission": {
+    "skill": "deny",
+    "external_directory": "allow",
+    "bash": {
+      "npm *": "allow",
+      "npx *": "allow",
+      "node *": "allow",
+      "ls *": "allow",
+      "*": "deny"
+    }
+  },
+  "provider": {
+    "openrouter": {
+      "models": {
+        "anthropic/claude-sonnet-5": {
+          "options": {
+            "provider": { "order": ["anthropic"], "allow_fallbacks": false }
+          }
+        },
+        "anthropic/claude-opus-4.8": {
+          "options": {
+            "provider": { "order": ["anthropic"], "allow_fallbacks": false }
+          }
+        },
+        "anthropic/claude-haiku-4.5": {
+          "options": {
+            "provider": { "order": ["anthropic"], "allow_fallbacks": false }
+          }
+        }
+      }
+    },
+    "lmstudio": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "LM Studio (local)",
+      "options": {
+        "baseURL": "http://127.0.0.1:1234/v1"
+      },
+      "models": {
+        "nvidia/nemotron-3-nano-4b": { "name": "Nemotron 3 Nano 4B (triage)" },
+        "qwen/qwen3.5-9b": { "name": "Qwen3.5 9B (structured output)" },
+        "openai/gpt-oss-20b": { "name": "gpt-oss 20B (summarizer)" },
+        "qwen/qwen3.5-35b-a3b": { "name": "Qwen3.5 35B-A3B (previous workhorse; on disk, unloaded)" },
+        "qwen3.6-35b-a3b": { "name": "Qwen3.6 35B-A3B UD-Q4_K_XL (coding workhorse; bare key — manual HF download, no namespace)" },
+        "mistralai/devstral-small-2-2512": { "name": "Devstral Small 2 24B (agentic coder)" }
+      }
+    }
+  },
+  "agent": {
+    "build": {
+      "mode": "primary",
+      "model": "openrouter/anthropic/claude-sonnet-5",
+      "permission": {
+        "edit": "allow"
+      }
+    },
+    "summarize": {
+      "description": "Summarizes files, diffs, logs, and test output into dense factual briefs. Use whenever large content needs to be read and condensed but not edited. Runs on a local model — cheap, use liberally.",
+      "mode": "subagent",
+      "model": "lmstudio/openai/gpt-oss-20b",
+      "permission": { "edit": "deny", "bash": "deny" }
+    },
+    "triage": {
+      "description": "Classifies and filters: is this file relevant, which category does this belong to, yes/no relevance checks over lists of candidates. Returns structured verdicts only. Runs on a local 4B model — near-free.",
+      "mode": "subagent",
+      "model": "lmstudio/nvidia/nemotron-3-nano-4b",
+      "permission": { "edit": "deny", "bash": "deny" }
+    },
+    "scribe": {
+      "description": "Drafts commit messages, PR descriptions, docstrings, and changelog entries from diffs and context provided to it. Runs on a local model.",
+      "mode": "subagent",
+      "model": "lmstudio/qwen/qwen3.5-9b",
+      "permission": { "edit": "deny", "bash": "deny" }
+    },
+    "review": {
+      "description": "Reviews completed artifacts (code, configs, tests) against their spec before a task is declared done. Checks correctness, API misuse the typechecker can't see, silent spec drift (weakened or tightened contracts), and missing error handling. Returns a verdict: accept, accept-with-fixes (listed), or reject (reasons). Runs on the strongest available model — use at task seams, not on every edit.",
+      "mode": "subagent",
+      "model": "openrouter/anthropic/claude-opus-4.8",
+      "permission": { "edit": "deny", "bash": "deny" }
+    },
+    "local-coder": {
+      "description": "Implements tightly scoped, single-file changes and test scaffolds from a precise spec. Do not send it open-ended or multi-file tasks — those stay with the primary agent. Runs on a local 35B MoE.",
+      "mode": "subagent",
+      "model": "lmstudio/qwen3.6-35b-a3b",
+      "permission": { "edit": "allow", "bash": "deny" }
+    }
+  }
+}

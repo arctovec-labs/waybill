@@ -1,0 +1,33 @@
+{
+  "name": "waybill",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "GPL-3.0-only",
+  "description": "Agent orchestrator with a cost ledger — routes subtasks between local and cloud models by declarative policy",
+  "bin": {
+    "waybill": "./dist/cli.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx src/cli.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "ai": "^6",
+    "@ai-sdk/anthropic": "latest",
+    "@ai-sdk/openai-compatible": "latest",
+    "commander": "^14",
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "typescript": "^5.9",
+    "tsx": "^4",
+    "vitest": "^4",
+    "@types/node": "^24"
+  }
+}

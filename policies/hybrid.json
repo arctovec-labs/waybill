@@ -1,0 +1,40 @@
+{
+  "$schema": "../docs/policy.schema.json",
+  "name": "hybrid-v1",
+  "description": "Arm B: delegable task classes (and their share of orchestration) go to local models via LM Studio; escalation paths lead back to Claude.",
+  "orchestrator": {
+    "model": "anthropic/claude-sonnet-5",
+    "decompose_assist": "lmstudio/qwen/qwen3.5-35b-a3b",
+    "escalation": "anthropic/claude-opus-4-8"
+  },
+  "routes": {
+    "classify": {
+      "model": "lmstudio/nvidia/nemotron-3-nano-4b",
+      "accept": "schema-valid",
+      "escalate_to": "anthropic/claude-haiku-4-5"
+    },
+    "summarize": {
+      "model": "lmstudio/openai/gpt-oss-20b",
+      "accept": "spot-check",
+      "escalate_to": "anthropic/claude-haiku-4-5"
+    },
+    "draft": {
+      "model": "lmstudio/qwen/qwen3.5-9b",
+      "accept": "spot-check",
+      "escalate_to": "anthropic/claude-haiku-4-5"
+    },
+    "code": {
+      "model": "lmstudio/qwen/qwen3.5-35b-a3b",
+      "accept": "tests-pass",
+      "escalate_to": "anthropic/claude-sonnet-5"
+    },
+    "review": {
+      "model": "anthropic/claude-sonnet-5",
+      "accept": "always"
+    },
+    "orchestrate": {
+      "model": "anthropic/claude-sonnet-5",
+      "accept": "always"
+    }
+  }
+}
